@@ -1,0 +1,30 @@
+:root {
+  --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4;
+  --card: #fff; --accent: #0f766e; --danger: #b91c1c;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --card: #292524; --accent: #2dd4bf; --danger: #f87171; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px; min-width: 340px; max-width: 640px; font: 13px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+html.tab body { margin: 24px auto; font-size: 14px; }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+h1 { font-size: 16px; margin: 0; }
+details, .site { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+summary, .site-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; font-weight: 600; }
+.site-head { justify-content: space-between; }
+.site-head span { flex: 1; }
+.site.current { border-color: var(--accent); }
+.site.off .feats { opacity: .45; }
+.feats { padding: 0 10px 8px; display: grid; gap: 4px; }
+.feats label { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; cursor: pointer; }
+details > label { display: block; padding: 0 10px 8px; }
+input:not([type]), input[type=password] { width: 100%; margin-top: 3px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.row { display: flex; gap: 8px; padding: 0 10px 10px; flex-wrap: wrap; }
+button, .button { font: inherit; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button:hover, .button:hover { border-color: var(--accent); }
+#pause.on { color: var(--danger); border-color: var(--danger); }
+.muted { color: var(--muted); padding: 0 10px 10px; margin: 0; }
+#sync-badge { font-weight: 400; color: var(--muted); }
+#sync-badge.err { color: var(--danger); }

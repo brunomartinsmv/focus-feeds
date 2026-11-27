@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Focus Feeds</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <header>
+    <h1>Focus Feeds</h1>
+    <button id="pause" type="button"></button>
+  </header>
+
+  <section id="sites"></section>
+
+  <details id="sync-box">
+    <summary>Sincronização <span id="sync-badge"></span></summary>
+    <label>Endereço do servidor
+      <input id="sync-url" placeholder="http://macbook:8787" autocomplete="off">
+    </label>
+    <label>Token
+      <input id="sync-token" type="password" autocomplete="off">
+    </label>
+    <div class="row">
+      <button id="sync-save" type="button">Salvar e sincronizar</button>
+    </div>
+    <p id="sync-status" class="muted"></p>
+  </details>
+
+  <details>
+    <summary>Backup</summary>
+    <div class="row">
+      <button id="export" type="button">Exportar JSON</button>
+      <label class="button">Importar JSON<input id="import" type="file" accept="application/json" hidden></label>
+    </div>
+  </details>
+
+  <script src="rules.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
