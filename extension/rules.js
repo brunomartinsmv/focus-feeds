@@ -110,10 +110,10 @@ globalThis.SF_RULES = [
         default: true,
         hide: [
           '#left-sidebar nav[aria-label="Reddit resources"]',
-          '#left-sidebar nav:has(summary[aria-controls="RESOURCES"])',
+          '#left-sidebar nav nav:has(> faceplate-expandable-section-helper > details > summary[aria-controls="RESOURCES"])',
           '#left-sidebar faceplate-expandable-section-helper:has(> details > summary[aria-controls="RESOURCES"])',
-          '#left-sidebar hr:has(+ faceplate-loader + nav summary[aria-controls="RESOURCES"])',
-          '#left-sidebar hr:has(+ nav summary[aria-controls="RESOURCES"])',
+          '#left-sidebar hr:has(+ faceplate-loader + nav > faceplate-expandable-section-helper > details > summary[aria-controls="RESOURCES"])',
+          '#left-sidebar hr:has(+ nav > faceplate-expandable-section-helper > details > summary[aria-controls="RESOURCES"])',
         ],
       },
       {

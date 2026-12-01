@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Focus Feeds",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Esconde feeds, Reels e recomendações e ajusta o layout no Instagram, Reddit, LinkedIn e X. Sincroniza pelo seu próprio servidor (ex.: Tailscale).",
   "permissions": ["storage", "alarms", "activeTab"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
