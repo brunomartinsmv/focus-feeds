@@ -1,54 +1,80 @@
-# Focus Feeds
+<p align="center">
+  <img src="assets/icon.png" alt="Focus Feeds" width="96" height="96">
+</p>
 
-Extensão para Chrome e Helium que esconde feeds, Reels e recomendações e ajusta o layout no Instagram, Reddit, LinkedIn e X. As configurações são sincronizadas por um servidor seu, acessível pelo Tailscale. Não usa conta Google nem assinatura. No X, o controle de feed fica com o Control Panel for Twitter (com "Full-width timeline content" desligado).
+<h1 align="center">Focus Feeds</h1>
 
-Vários seletores vêm do [Feedless](https://github.com/ZMensRain/Feedless) (AGPL-3.0). Se um dia publicar a extensão, publique o código sob AGPL.
+<p align="center">
+  Extensão para navegadores Chromium que remove feeds, recomendações e ruído visual no Instagram, Reddit, LinkedIn e X, com ajuste de layout e sincronização no seu próprio servidor.
+</p>
 
-## O que faz
+<p align="center">
+  <a href="https://github.com/brunomartinsmv/focus-feeds/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-v0.1.0-0f766e" alt="Release v0.1.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-44403c" alt="License AGPL-3.0"></a>
+  <img src="https://img.shields.io/badge/manifest-v3-292524" alt="Manifest V3">
+</p>
 
-| Site | Recursos |
+---
+
+Use redes sociais para buscar informação, ler comunidades específicas e responder mensagens, sem cair no feed infinito. Sem conta Google, sem assinatura e sem mandar dados para terceiros.
+
+## O que a extensão faz
+
+| Site | Recursos disponíveis |
 |---|---|
-| Instagram | feed inicial, Stories, sugestões de quem seguir, Reels (esconder e bloquear a página), "Mais publicações" abaixo de reels, Explorar |
-| Reddit | Comunidades recentes, Games on Reddit, Custom Feeds, Resources, Posts recentes, feed inicial (desligado por padrão), Popular e All, Explorar e Notícias, posts relacionados, Trending, centralizar feed e posts (900 px) |
-| X | menu à esquerda e feed centralizado incluindo perfis (800 px), janela de responder/postar mais larga (800 px) |
-| LinkedIn | feed, "Adicionar ao seu feed" e notícias, anúncios do Premium |
+| Instagram | Esconder feed inicial, Stories, sugestões de quem seguir, Reels (links, abas e bloqueio da página), "Mais publicações" abaixo de reels e bloqueio do Explorar (a busca continua ativa). |
+| Reddit | Esconder Comunidades recentes, Games on Reddit, Custom Feeds, Resources, Posts recentes, feed inicial (desligado por padrão), Popular e All, Explorar e Notícias, posts relacionados e Trending na busca. Centralizar feed e posts (padrão de 900 px). |
+| X | Menu lateral colado à borda esquerda, feed e perfis centralizados (padrão de 800 px) e janela de responder/postar mais larga (padrão de 800 px). Pensado para rodar junto com o Control Panel for Twitter com "Full-width timeline content" desligado. |
+| LinkedIn | Esconder feed principal, "Adicionar ao seu feed", notícias e anúncios do Premium. |
 
-Cada item liga e desliga separadamente. O botão "Pausar 15 min" desliga os filtros temporariamente, mas mantém os ajustes de layout do Reddit e do X ativos. As larguras têm valores fixos por padrão e podem ser sobrescritas só na máquina atual em **Larguras neste computador** (não sincroniza).
+Destaques de uso:
 
-Se você usava estilos parecidos no Stylus para Reddit e X, desligue ou remova esses estilos lá para não competir com o Focus Feeds.
+- **Controle por item:** cada regra liga e desliga separadamente no popup, com o site da aba atual sempre no topo.
+- **Pausa de 15 minutos:** suspende temporariamente os bloqueios de feed sem desfazer os ajustes de layout do Reddit e do X.
+- **Larguras por computador:** os tamanhos de feed e composer têm valores fixos por padrão, mas podem ser sobrescritos localmente em **Larguras neste computador** (não sincroniza entre telas diferentes).
+- **Sincronização opcional e privada:** sincronize suas preferências entre máquinas usando um servidor Node.js de arquivo único, sem dependências externas, acessível pela sua rede Tailscale.
 
-## 1. Instalar a extensão (nos dois computadores)
+> Se você já usava estilos parecidos no Stylus para Reddit e X, desligue ou remova esses estilos lá para evitar conflito com o Focus Feeds.
 
-1. Abra `chrome://extensions` (no Helium também é `chrome://extensions`).
-2. Ligue o **Modo do desenvolvedor**.
-3. Clique em **Carregar sem compactação** e escolha a pasta `extension/`.
+## Instalação
 
-Depois de mudar o código, clique no botão de recarregar da extensão.
+1. Baixe o arquivo da [última release](https://github.com/brunomartinsmv/focus-feeds/releases) ou clone este repositório.
+2. Abra `chrome://extensions` no Chrome, Helium ou outro navegador Chromium.
+3. Ative o **Modo do desenvolvedor**.
+4. Clique em **Carregar sem compactação** e selecione a pasta `extension/`.
 
-## 2. Servidor de sincronização (só no MacBook)
+Depois de atualizar os arquivos, clique no botão de recarregar no card da extensão e atualize as abas já abertas.
 
-O servidor sobe sozinho com o LaunchAgent `~/Library/LaunchAgents/com.bruno.focus-feeds.plist`. Ele inicia no login e reinicia se cair. Ouve só no IP do Tailscale, na porta 8787.
+## Sincronização própria (opcional)
 
-- Token: `cat ~/Projects/focus-feeds/server/.token`
-- Log: `~/Library/Logs/focus-feeds.log`
-- Reiniciar: `launchctl kickstart -k gui/$(id -u)/com.bruno.focus-feeds`
-- Desligar: `launchctl bootout gui/$(id -u)/com.bruno.focus-feeds`
-- Ligar de novo: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.bruno.focus-feeds.plist`
+A extensão funciona normalmente sem servidor, guardando tudo no navegador local. Se quiser sincronizar os interruptores entre mais de um computador, suba o servidor incluído em `server/`:
 
-## 3. Ligar a sincronização na extensão
+```sh
+./server/start.sh
+```
 
-Em cada navegador: abra a extensão, vá em **Sincronização** e preencha:
+Na primeira execução, o script gera um token aleatório em `server/.token`, descobre o IP da máquina no Tailscale e sobe o serviço na porta `8787` (escutando apenas na interface do Tailscale). Também é possível iniciar direto com `FOCUS_TOKEN=<segredo> node server/server.mjs` e manter ativo via `launchd` (macOS) ou `systemd` (Linux).
 
-- **Endereço:** `http://<nome-do-mac-no-tailscale>:8787` ou `http://<IP 100.x do Mac>:8787`
-- **Token:** o que o `start.sh` mostrou
+Em cada navegador:
 
-Ao clicar em salvar, o navegador pede permissão para acessar esse endereço. A extensão sincroniza na hora quando você muda algo e verifica de novo a cada minuto. Em conflito, vale a mudança mais recente. Se o Mac estiver desligado, o outro computador continua com as últimas configurações.
+1. Abra o popup do Focus Feeds e expanda **Sincronização**.
+2. Preencha o endereço (`http://<host-tailscale>:8787`) e o token gerado.
+3. Clique em **Salvar e sincronizar** e aceite a permissão de acesso ao endereço.
 
-## Arquivos
+A extensão envia mudanças na hora e verifica atualizações a cada minuto. Em caso de conflito, prevalece o `updatedAt` mais recente. Se o servidor estiver fora do ar, o navegador continua operando com a última configuração salva.
 
-- `extension/rules.js`: sites e recursos (seletores CSS, redirecionamentos e elementos em shadow DOM). Para criar um recurso, adicione um item.
-- `extension/content.js`: aplica as regras e acompanha trocas de página feitas sem recarregar.
-- `extension/background.js`: sincronização (GET e PUT em `/v1/settings`).
-- `server/server.mjs` e `server/start.sh`: servidor em Node, sem dependências, que guarda tudo em `data.json`.
+## Estrutura do projeto
 
-Os sites mudam o HTML com frequência. Quando algo voltar a aparecer, inspecione o elemento, ajuste o seletor em `rules.js` e confira se o Feedless já tem a correção.
+- `extension/rules.js`: regras por site (seletores CSS, CSS de layout, elementos em shadow DOM, redirecionamentos e variáveis locais).
+- `extension/content.js`: aplica as regras em `document_start` e acompanha trocas de rota SPA.
+- `extension/background.js`: sincronização periódica com o servidor (`GET` e `PUT` em `/v1/settings`).
+- `extension/ui.html`, `extension/ui.css`, `extension/ui.js`: popup, página de opções, larguras locais e backup em JSON.
+- `server/server.mjs` e `server/start.sh`: servidor HTTP em Node.js puro que persiste o estado em `data.json`.
+
+Os sites mudam o HTML com frequência. Quando algum elemento voltar a aparecer, basta inspecionar o seletor e atualizar `extension/rules.js`.
+
+## Créditos e licença
+
+Vários seletores de Instagram, Reddit e LinkedIn foram adaptados do [Feedless](https://github.com/ZMensRain/Feedless).
+
+Este projeto é distribuído sob a licença **GNU AGPL-3.0**. Veja o arquivo [LICENSE](LICENSE) para detalhes.
