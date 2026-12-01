@@ -9,7 +9,7 @@ Vários seletores vêm do [Feedless](https://github.com/ZMensRain/Feedless) (AGP
 | Site | Recursos |
 |---|---|
 | Instagram | feed inicial, Stories, sugestões de quem seguir, Reels (esconder e bloquear a página), "Mais publicações" abaixo de reels, Explorar |
-| Reddit | Comunidades recentes, Posts recentes, feed inicial (desligado por padrão), Popular e All, Explorar e Notícias, posts relacionados, Trending, centralizar feed e posts (900 px) |
+| Reddit | Comunidades recentes, Games on Reddit, Custom Feeds, Resources, Posts recentes, feed inicial (desligado por padrão), Popular e All, Explorar e Notícias, posts relacionados, Trending, centralizar feed e posts (900 px) |
 | X | menu à esquerda e feed centralizado incluindo perfis (800 px), janela de responder/postar mais larga (800 px) |
 | LinkedIn | feed, "Adicionar ao seu feed" e notícias, anúncios do Premium |
 

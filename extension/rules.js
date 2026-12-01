@@ -77,11 +77,44 @@ globalThis.SF_RULES = [
         default: true,
         hide: [
           "reddit-recent-pages",
+          "#recent-communities-section",
           "faceplate-expandable-section-helper:has(reddit-recent-pages)",
+          '#left-sidebar faceplate-expandable-section-helper:has(> details > summary[aria-controls="RECENT"])',
           "#left-sidebar faceplate-expandable-section-helper:has(> details > summary [id*='recent'])",
         ],
         // Algumas versões do Reddit põem essa seção dentro de shadow DOM.
         shadow: [["left-nav-top-section", "reddit-recent-pages"], ["left-nav-top-section", "#recent-communities"]],
+      },
+      {
+        id: "games",
+        label: "Esconder Games on Reddit no menu lateral",
+        default: true,
+        hide: [
+          '#left-sidebar faceplate-tracker[noun="games_drawer"]',
+          '#left-sidebar faceplate-tracker[noun="games_drawer"] + hr',
+          "#left-sidebar games-section-badge-controller",
+        ],
+      },
+      {
+        id: "customFeeds",
+        label: "Esconder Custom Feeds no menu lateral",
+        default: true,
+        hide: [
+          '#left-sidebar faceplate-expandable-section-helper:has(> details > summary[aria-controls="multireddits_section"])',
+          '#left-sidebar faceplate-expandable-section-helper:has(> details > summary[aria-controls="multireddits_section"]) + hr',
+        ],
+      },
+      {
+        id: "resources",
+        label: "Esconder Resources no menu lateral",
+        default: true,
+        hide: [
+          '#left-sidebar nav[aria-label="Reddit resources"]',
+          '#left-sidebar nav:has(summary[aria-controls="RESOURCES"])',
+          '#left-sidebar faceplate-expandable-section-helper:has(> details > summary[aria-controls="RESOURCES"])',
+          '#left-sidebar hr:has(+ faceplate-loader + nav summary[aria-controls="RESOURCES"])',
+          '#left-sidebar hr:has(+ nav summary[aria-controls="RESOURCES"])',
+        ],
       },
       {
         id: "recentPosts",
