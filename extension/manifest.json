@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Focus Feeds",
-  "version": "0.1.0",
-  "description": "Esconde feeds, Reels e recomendações no Instagram, Reddit e LinkedIn. Sincroniza pelo seu próprio servidor (ex.: Tailscale).",
+  "version": "0.2.0",
+  "description": "Esconde feeds, Reels e recomendações e ajusta o layout no Instagram, Reddit, LinkedIn e X. Sincroniza pelo seu próprio servidor (ex.: Tailscale).",
   "permissions": ["storage", "alarms", "activeTab"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "background.js" },
@@ -10,7 +10,13 @@
   "options_ui": { "page": "ui.html", "open_in_tab": true },
   "content_scripts": [
     {
-      "matches": ["*://*.instagram.com/*", "*://*.reddit.com/*", "*://*.linkedin.com/*"],
+      "matches": [
+        "*://*.instagram.com/*",
+        "*://*.reddit.com/*",
+        "*://*.linkedin.com/*",
+        "*://*.x.com/*",
+        "*://*.twitter.com/*"
+      ],
       "js": ["rules.js", "content.js"],
       "run_at": "document_start"
     }

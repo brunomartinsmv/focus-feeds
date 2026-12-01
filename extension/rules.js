@@ -1,5 +1,6 @@
 // Regras por site. Cada recurso esconde seletores CSS (`hide`), pode trazer CSS
-// próprio (`css`) e/ou redirecionar URLs (`redirect`).
+// próprio (`css`), redirecionar URLs (`redirect`), continuar ativo na pausa
+// (`keepOnPause`) e declarar variáveis numéricas locais por computador (`vars`).
 // `html[data-sf-path="..."]` é o pathname atual, sempre terminando em "/"
 // (ex.: "/", "/explore/", "/feed/"), para esconder coisas só em certas páginas.
 //
@@ -121,6 +122,99 @@ globalThis.SF_RULES = [
         default: true,
         hide: ["#reddit-trending-searches-partial-container", 'faceplate-tracker[noun="trending"]'],
       },
+      {
+        id: "centerLayout",
+        label: "Centralizar feed e posts",
+        default: true,
+        keepOnPause: true,
+        vars: [
+          { id: "feedWidth", cssVar: "--sf-feed-width", label: "Largura do feed", default: 900, min: 480, max: 2400 },
+        ],
+        css: `
+#subgrid-container {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+#subgrid-container > .main-container {
+  display: grid !important;
+  grid-template-columns: 1fr minmax(0, var(--sf-feed-width)) 1fr !important;
+  column-gap: 24px !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+#main-content {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+#right-sidebar-container,
+#right-rail-entity-panel-root {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  justify-self: start !important;
+}`.trim(),
+      },
+    ],
+  },
+  {
+    id: "x",
+    name: "X",
+    hosts: ["x.com", "twitter.com"],
+    features: [
+      {
+        id: "centerLayout",
+        label: "Menu à esquerda e feed centralizado (inclui perfis)",
+        default: true,
+        keepOnPause: true,
+        vars: [
+          { id: "feedWidth", cssVar: "--sf-feed-width", label: "Largura do feed", default: 800, min: 480, max: 2400 },
+        ],
+        css: `
+header[role="banner"] {
+  flex-grow: 0 !important;
+  align-items: flex-start !important;
+}
+main[role="main"]:has([data-testid="sidebarColumn"]) > div {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+}
+div[data-testid="primaryColumn"] {
+  max-width: var(--sf-feed-width) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+div[data-testid="primaryColumn"] > div:first-child > div:last-child {
+  max-width: var(--sf-feed-width) !important;
+}
+div[data-testid="primaryColumn"] .r-1ye8kvj {
+  max-width: var(--sf-feed-width) !important;
+}`.trim(),
+      },
+      {
+        id: "wideComposer",
+        label: "Janela de responder/postar mais larga",
+        default: true,
+        keepOnPause: true,
+        vars: [
+          {
+            id: "composerWidth",
+            cssVar: "--sf-composer-width",
+            label: "Largura do composer",
+            default: 800,
+            min: 480,
+            max: 2400,
+          },
+        ],
+        css: `
+div[role="dialog"]:has([data-testid="tweetTextarea_0"]) .r-1ye8kvj {
+  max-width: var(--sf-composer-width) !important;
+  width: min(var(--sf-composer-width), 95vw) !important;
+}`.trim(),
+      },
     ],
   },
   {
@@ -173,4 +267,18 @@ globalThis.SF_resolve = function (settings) {
     out[site.id] = { enabled: saved.enabled !== false, features };
   }
   return out;
+};
+
+// Valida e resolve variáveis numéricas locais (por computador), com fallback para o padrão.
+globalThis.SF_parseVar = function (v, raw) {
+  if (raw === "" || raw == null) return null;
+  const n = Number(raw);
+  const min = v.min || 100;
+  const max = v.max || 4000;
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n) : null;
+};
+
+globalThis.SF_resolveVar = function (localVars, siteId, v) {
+  const parsed = SF_parseVar(v, localVars && localVars[siteId] && localVars[siteId][v.id]);
+  return parsed == null ? v.default : parsed;
 };

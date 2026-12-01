@@ -1,18 +1,21 @@
 # Focus Feeds
 
-Extensão para Chrome e Helium que esconde feeds, Reels e recomendações no Instagram, Reddit e LinkedIn. As configurações são sincronizadas por um servidor seu, acessível pelo Tailscale. Não usa conta Google nem assinatura. O X fica com o Control Panel for Twitter.
+Extensão para Chrome e Helium que esconde feeds, Reels e recomendações e ajusta o layout no Instagram, Reddit, LinkedIn e X. As configurações são sincronizadas por um servidor seu, acessível pelo Tailscale. Não usa conta Google nem assinatura. No X, o controle de feed fica com o Control Panel for Twitter (com "Full-width timeline content" desligado).
 
 Vários seletores vêm do [Feedless](https://github.com/ZMensRain/Feedless) (AGPL-3.0). Se um dia publicar a extensão, publique o código sob AGPL.
 
-## O que esconde
+## O que faz
 
 | Site | Recursos |
 |---|---|
 | Instagram | feed inicial, Stories, sugestões de quem seguir, Reels (esconder e bloquear a página), "Mais publicações" abaixo de reels, Explorar |
-| Reddit | Comunidades recentes, Posts recentes, feed inicial (desligado por padrão), Popular e All, Explorar e Notícias, posts relacionados, Trending |
+| Reddit | Comunidades recentes, Posts recentes, feed inicial (desligado por padrão), Popular e All, Explorar e Notícias, posts relacionados, Trending, centralizar feed e posts (900 px) |
+| X | menu à esquerda e feed centralizado incluindo perfis (800 px), janela de responder/postar mais larga (800 px) |
 | LinkedIn | feed, "Adicionar ao seu feed" e notícias, anúncios do Premium |
 
-Cada item liga e desliga separadamente. O botão "Pausar 15 min" desliga tudo temporariamente.
+Cada item liga e desliga separadamente. O botão "Pausar 15 min" desliga os filtros temporariamente, mas mantém os ajustes de layout do Reddit e do X ativos. As larguras têm valores fixos por padrão e podem ser sobrescritas só na máquina atual em **Larguras neste computador** (não sincroniza).
+
+Se você usava estilos parecidos no Stylus para Reddit e X, desligue ou remova esses estilos lá para não competir com o Focus Feeds.
 
 ## 1. Instalar a extensão (nos dois computadores)
 

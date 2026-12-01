@@ -19,12 +19,18 @@ summary, .site-head { display: flex; align-items: center; gap: 8px; padding: 8px
 .site.off .feats { opacity: .45; }
 .feats { padding: 0 10px 8px; display: grid; gap: 4px; }
 .feats label { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; cursor: pointer; }
+.vars { padding: 0 10px 8px; display: grid; gap: 6px; }
+.var-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.var-ctrl { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+input[type=number] { width: 76px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; text-align: right; }
 details > label { display: block; padding: 0 10px 8px; }
 input:not([type]), input[type=password] { width: 100%; margin-top: 3px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
 .row { display: flex; gap: 8px; padding: 0 10px 10px; flex-wrap: wrap; }
 button, .button { font: inherit; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
 button:hover, .button:hover { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button:disabled:hover { border-color: var(--line); }
 #pause.on { color: var(--danger); border-color: var(--danger); }
 .muted { color: var(--muted); padding: 0 10px 10px; margin: 0; }
-#sync-badge { font-weight: 400; color: var(--muted); }
+#sync-badge, #local-badge { font-weight: 400; color: var(--muted); }
 #sync-badge.err { color: var(--danger); }

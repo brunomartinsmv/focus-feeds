@@ -10,19 +10,41 @@
   let lastHref = "";
   let resumeTimer = null;
   let hiddenInShadow = [];
+  let currentSettings = null;
+  let currentLocalVars = null;
+  let repositionCount = 0;
 
-  function render(settings) {
-    const conf = SF_resolve(settings)[site.id];
-    const paused = settings && settings.pausedUntil && settings.pausedUntil > Date.now();
-    active = conf.enabled && !paused ? site.features.filter((f) => conf.features[f.id]) : [];
+  function attachStyle(allowMove) {
+    if (!style.isConnected) {
+      root.appendChild(style);
+    } else if (allowMove && root.lastElementChild !== style && repositionCount < 10) {
+      repositionCount++;
+      root.appendChild(style);
+    }
+  }
+
+  function render() {
+    const conf = SF_resolve(currentSettings)[site.id];
+    const paused = currentSettings && currentSettings.pausedUntil && currentSettings.pausedUntil > Date.now();
+    active = conf.enabled ? site.features.filter((f) => conf.features[f.id] && (!paused || f.keepOnPause)) : [];
     clearTimeout(resumeTimer);
-    if (paused) resumeTimer = setTimeout(() => render(settings), settings.pausedUntil - Date.now() + 50);
+    if (paused) resumeTimer = setTimeout(render, currentSettings.pausedUntil - Date.now() + 50);
 
     // Uma regra por seletor: um seletor inválido não derruba os outros.
-    const rules = active.flatMap((f) => (f.hide || []).map((s) => `${s} { display: none !important; }`));
-    for (const f of active) if (f.css) rules.push(f.css);
+    const rules = [];
+    const varDecls = [];
+    for (const f of active) {
+      for (const v of f.vars || []) {
+        varDecls.push(`${v.cssVar}: ${SF_resolveVar(currentLocalVars, site.id, v)}px;`);
+      }
+    }
+    if (varDecls.length) rules.push(`:root { ${varDecls.join(" ")} }`);
+    for (const f of active) {
+      for (const s of f.hide || []) rules.push(`${s} { display: none !important; }`);
+      if (f.css) rules.push(f.css);
+    }
     style.textContent = rules.join("\n");
-    if (!style.isConnected) root.appendChild(style);
+    attachStyle(true);
 
     for (const el of hiddenInShadow) el.style.removeProperty("display");
     hiddenInShadow = [];
@@ -62,9 +84,16 @@
     }
   }
 
-  chrome.storage.local.get("settings").then(({ settings }) => render(settings));
+  chrome.storage.local.get(["settings", "localVars"]).then(({ settings, localVars }) => {
+    currentSettings = settings;
+    currentLocalVars = localVars;
+    render();
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.settings) render(changes.settings.newValue);
+    if (area !== "local") return;
+    if (changes.settings) currentSettings = changes.settings.newValue;
+    if (changes.localVars) currentLocalVars = changes.localVars.newValue;
+    if (changes.settings || changes.localVars) render();
   });
 
   // Esses sites trocam de página sem recarregar e montam partes da tela aos poucos.
@@ -73,7 +102,5 @@
     applyShadow();
   }, 300);
   window.addEventListener("popstate", () => onNavigate(false));
-  new MutationObserver(() => {
-    if (!style.isConnected) root.appendChild(style);
-  }).observe(root, { childList: true });
+  new MutationObserver(() => attachStyle(true)).observe(root, { childList: true });
 })();
