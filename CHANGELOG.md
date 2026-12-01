@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Unreleased]
 
+### Adicionado
+
+- Política de privacidade em `PRIVACY.md` detalhando armazenamento local, permissões e sincronização opcional.
+
 ## [0.1.0] - 2026-11-30
 
 ### Adicionado

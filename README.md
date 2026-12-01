@@ -73,8 +73,10 @@ A extensão envia mudanças na hora e verifica atualizações a cada minuto. Em 
 
 Os sites mudam o HTML com frequência. Quando algum elemento voltar a aparecer, basta inspecionar o seletor e atualizar `extension/rules.js`.
 
-## Créditos e licença
+## Créditos, privacidade e licença
 
 Vários seletores de Instagram, Reddit e LinkedIn foram adaptados do [Feedless](https://github.com/ZMensRain/Feedless).
+
+A extensão roda localmente e não coleta dados de uso. Veja detalhes em [PRIVACY.md](PRIVACY.md).
 
 Este projeto é distribuído sob a licença **GNU AGPL-3.0**. Veja o arquivo [LICENSE](LICENSE) para detalhes.
