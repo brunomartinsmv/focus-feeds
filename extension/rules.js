@@ -206,6 +206,38 @@ globalThis.SF_RULES = [
           { id: "feedWidth", cssVar: "--sf-feed-width", label: "Largura do feed", default: 800, min: 480, max: 2400 },
         ],
         css: `
+@media (min-width: 512px) {
+  div:has(> div > div > main + aside) {
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-inline-start: var(--safe-area-start, 0px) !important;
+    --x-main-column-width: var(--sf-feed-width) !important;
+    --x-timeline-max-width: var(--sf-feed-width) !important;
+  }
+  div:has(> div > main + aside) {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    justify-content: stretch !important;
+  }
+  div:has(> div > main + aside) > div:first-child {
+    grid-column-start: 1 !important;
+  }
+  div:has(> main + aside) {
+    grid-column: 2 / auto !important;
+  }
+  div:has(> main + aside) > main {
+    max-width: var(--sf-feed-width) !important;
+    margin-inline: auto !important;
+    --x-timeline-max-width: var(--sf-feed-width) !important;
+  }
+}
+@media (min-width: 1024px) {
+  div:has(> main + aside) {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+  }
+  div:has(> main + aside) > aside:not(:empty) {
+    width: 350px !important;
+  }
+}
 header[role="banner"] {
   flex-grow: 0 !important;
   align-items: flex-start !important;
@@ -243,6 +275,13 @@ div[data-testid="primaryColumn"] .r-1ye8kvj {
           },
         ],
         css: `
+@media (min-width: 512px) {
+  [data-slot="xds-modal-surface"]:has([data-media-upload-dropzone] form) {
+    --x-modal-width: min(var(--sf-composer-width), 95vw) !important;
+    max-width: min(var(--sf-composer-width), 95vw) !important;
+    width: min(var(--sf-composer-width), 100%) !important;
+  }
+}
 div[role="dialog"]:has([data-testid="tweetTextarea_0"]) .r-1ye8kvj {
   max-width: var(--sf-composer-width) !important;
   width: min(var(--sf-composer-width), 95vw) !important;
