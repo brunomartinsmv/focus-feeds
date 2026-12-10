@@ -276,10 +276,8 @@ div[data-testid="primaryColumn"] .r-1ye8kvj {
         ],
         css: `
 @media (min-width: 512px) {
-  [data-slot="xds-modal-surface"]:has([data-media-upload-dropzone] form) {
+  [data-slot="xds-modal-surface"][class*="x-modal-width"]:has([data-media-upload-dropzone] form) {
     --x-modal-width: min(var(--sf-composer-width), 95vw) !important;
-    max-width: min(var(--sf-composer-width), 95vw) !important;
-    width: min(var(--sf-composer-width), 100%) !important;
   }
 }
 div[role="dialog"]:has([data-testid="tweetTextarea_0"]) .r-1ye8kvj {
