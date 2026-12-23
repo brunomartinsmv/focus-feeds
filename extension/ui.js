@@ -4,7 +4,9 @@ if (!location.search.includes("popup") && window.innerWidth > 500) document.docu
 let settings = null;
 let localVars = {};
 let currentSite = null;
+let openSites = new Set();
 let varInputs = [];
+let pauseTimer = null;
 
 async function load() {
   ({ settings, localVars = {} } = await chrome.storage.local.get(["settings", "localVars"]));
@@ -15,6 +17,8 @@ async function load() {
     const host = new URL(tab.url).hostname.replace(/^www\./, "");
     currentSite = SF_RULES.find((s) => s.hosts.some((h) => host === h || host.endsWith("." + h)))?.id;
   } catch {}
+  const isTab = document.documentElement.classList.contains("tab");
+  openSites = new Set(isTab ? SF_RULES.map((s) => s.id) : [currentSite]);
   render();
   initLocalVars();
   renderLocalVars();
@@ -22,7 +26,7 @@ async function load() {
 }
 
 async function save() {
-  settings.updatedAt = Date.now();
+  settings.updatedAt = SF_nextUpdatedAt(settings);
   await chrome.storage.local.set({ settings });
 }
 
@@ -42,22 +46,32 @@ function render() {
   const order = [...SF_RULES].sort((a, b) => (b.id === currentSite) - (a.id === currentSite));
   for (const site of order) {
     const conf = resolved[site.id];
-    const el = document.createElement("div");
+    const el = document.createElement("details");
+    el.open = openSites.has(site.id);
+    el.ontoggle = () => (el.open ? openSites.add(site.id) : openSites.delete(site.id));
     el.className = "site" + (site.id === currentSite ? " current" : "") + (conf.enabled ? "" : " off");
 
-    const head = document.createElement("label");
+    const head = document.createElement("summary");
     head.className = "site-head";
     const name = document.createElement("span");
     name.textContent = site.name;
+    const count = document.createElement("small");
+    const renderCount = () => {
+      const on = Object.values(SF_resolve(settings)[site.id].features).filter(Boolean).length;
+      count.textContent = master.checked ? `${on} de ${site.features.length}` : "desligado";
+    };
     const master = document.createElement("input");
     master.type = "checkbox";
     master.checked = conf.enabled;
+    master.setAttribute("aria-label", `Ativar no ${site.name}`);
     master.onchange = () => {
       siteState(site.id).enabled = master.checked;
       el.classList.toggle("off", !master.checked);
+      renderCount();
       save();
     };
-    head.append(name, master);
+    renderCount();
+    head.append(name, count, master);
 
     const feats = document.createElement("div");
     feats.className = "feats";
@@ -69,6 +83,7 @@ function render() {
       cb.onchange = () => {
         const s = siteState(site.id);
         s.features = { ...(s.features || {}), [f.id]: cb.checked };
+        renderCount();
         save();
       };
       row.append(cb, document.createTextNode(f.label));
@@ -88,6 +103,8 @@ function renderPause() {
   btn.textContent = paused
     ? `Pausado até ${new Date(until).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · retomar`
     : "Pausar 15 min";
+  clearTimeout(pauseTimer);
+  if (paused) pauseTimer = setTimeout(renderPause, Math.min(until - Date.now() + 50, 2 ** 31 - 1));
   btn.onclick = () => {
     settings.pausedUntil = paused ? 0 : Date.now() + 15 * 60 * 1000;
     save().then(renderPause);
@@ -192,37 +209,38 @@ async function renderSync() {
   if (document.activeElement !== $("sync-token")) $("sync-token").value = sync.token || "";
   const badge = $("sync-badge");
   badge.className = sync.lastError ? "err" : "";
-  badge.textContent = !sync.url ? "· desligada" : sync.lastError ? "· erro" : "· ativa";
+  badge.textContent = !sync.url ? "· desligada" : !sync.token ? "· falta o token" : sync.lastError ? "· erro" : "· ativa";
   $("sync-status").textContent = !sync.url
     ? "Sem servidor, as configurações ficam só neste navegador."
-    : sync.lastError
-      ? `Erro: ${sync.lastError}`
-      : sync.lastSync
-        ? `Última sincronização: ${new Date(sync.lastSync).toLocaleString("pt-BR")}`
-        : "Aguardando a primeira sincronização.";
+    : !sync.token
+      ? "Preencha o token para sincronizar."
+      : sync.lastError
+        ? `Erro: ${sync.lastError}`
+        : sync.lastSync
+          ? `Última sincronização: ${new Date(sync.lastSync).toLocaleString("pt-BR")}`
+          : "Aguardando a primeira sincronização.";
 }
 
 $("sync-save").onclick = async () => {
-  const url = $("sync-url").value.trim().replace(/\/+$/, "");
+  const raw = $("sync-url").value.trim();
+  const url = raw && SF_parseServerUrl(raw);
   const token = $("sync-token").value.trim();
-  const { sync = {} } = await chrome.storage.local.get("sync");
-  if (url) {
-    let origin;
-    try {
-      origin = new URL(url).origin;
-    } catch {
-      $("sync-status").textContent = "Endereço inválido. Use algo como http://macbook:8787";
-      return;
-    }
-    const granted = await chrome.permissions.request({ origins: [origin + "/*"] });
-    if (!granted) {
-      $("sync-status").textContent = "Sem permissão para acessar o servidor.";
-      return;
-    }
+  if (url === null) {
+    $("sync-status").textContent = "Endereço inválido. Use algo como http://macbook:8787";
+    return;
   }
+  const { sync = {} } = await chrome.storage.local.get("sync");
+  // Salva antes de pedir a permissão, porque o pedido pode fechar o popup.
   await chrome.storage.local.set({ sync: { ...sync, url, token, lastError: null } });
+  if (url && !(await chrome.permissions.request({ origins: [new URL(url).origin + "/*"] }))) {
+    await chrome.storage.local.set({ sync });
+    await renderSync();
+    $("sync-status").textContent = "Sem permissão para acessar o servidor. Nada foi alterado.";
+    return;
+  }
   $("sync-status").textContent = "Sincronizando…";
   await chrome.runtime.sendMessage({ type: "syncNow" });
+  await renderSync();
 };
 
 $("export").onclick = () => {
@@ -231,25 +249,29 @@ $("export").onclick = () => {
   a.href = URL.createObjectURL(blob);
   a.download = "focus-feeds.json";
   a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
 $("import").onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  let data = null;
   try {
-    const data = JSON.parse(await file.text());
-    if (!data || typeof data.sites !== "object") throw new Error();
-    settings = data;
-    await save();
-    render();
-  } catch {
+    data = SF_parseBackup(JSON.parse(await file.text()));
+  } catch {}
+  e.target.value = ""; // Permite importar o mesmo arquivo de novo.
+  if (!data) {
     alert("Arquivo inválido.");
+    return;
   }
+  settings = { ...data, updatedAt: settings.updatedAt };
+  await save();
+  render();
 };
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.settings && changes.settings.newValue?.updatedAt !== settings?.updatedAt) {
+  if (changes.settings?.newValue && changes.settings.newValue.updatedAt > (settings?.updatedAt || 0)) {
     settings = changes.settings.newValue;
     render();
   }
