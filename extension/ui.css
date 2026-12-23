@@ -11,10 +11,16 @@ body { margin: 0; padding: 14px; min-width: 340px; max-width: 640px; font: 13px/
 html.tab body { margin: 24px auto; font-size: 14px; }
 header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 h1 { font-size: 16px; margin: 0; }
-details, .site { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
-summary, .site-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; font-weight: 600; }
-.site-head { justify-content: space-between; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+summary { display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; font-weight: 600; }
 .site-head span { flex: 1; }
+.site-head small { font-weight: 400; color: var(--muted); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "›"; width: 8px; color: var(--muted); transition: transform .12s; }
+details[open] > summary::before { transform: rotate(90deg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type=checkbox] { accent-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { summary::before { transition: none; } }
 .site.current { border-color: var(--accent); }
 .site.off .feats { opacity: .45; }
 .feats { padding: 0 10px 8px; display: grid; gap: 4px; }

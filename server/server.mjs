@@ -23,8 +23,10 @@ if (!TOKEN || TOKEN.length < 16) {
 async function read() {
   try {
     return JSON.parse(await fs.readFile(FILE, "utf8"));
-  } catch {
-    return { settings: null };
+  } catch (e) {
+    if (e.code === "ENOENT") return { settings: null };
+    // Arquivo ilegível não é arquivo vazio: tratar como vazio apagaria os dados na próxima escrita.
+    throw new Error(`falha ao ler os dados: ${e.message}`);
   }
 }
 
@@ -46,6 +48,7 @@ function send(res, status, body) {
 }
 
 async function body(req) {
+  req.setEncoding("utf8");
   let raw = "";
   for await (const chunk of req) {
     raw += chunk;
@@ -58,15 +61,20 @@ let queue = Promise.resolve();
 
 http
   .createServer(async (req, res) => {
-    const url = new URL(req.url, "http://x");
-    if (url.pathname === "/health") return send(res, 200, { ok: true });
-    if (url.pathname !== "/v1/settings") return send(res, 404, { error: "not found" });
+    const pathname = req.url.split("?")[0];
+    if (pathname === "/health") return send(res, 200, { ok: true });
+    if (pathname !== "/v1/settings") return send(res, 404, { error: "not found" });
     if (!authorized(req)) return send(res, 401, { error: "unauthorized" });
 
     try {
       if (req.method === "GET") return send(res, 200, await read());
       if (req.method === "PUT") {
-        const incoming = (await body(req)).settings;
+        let incoming;
+        try {
+          incoming = (await body(req)).settings;
+        } catch (e) {
+          return send(res, 400, { error: String(e.message || e) });
+        }
         if (!incoming || typeof incoming.updatedAt !== "number") return send(res, 400, { error: "bad body" });
         // Grava em fila para não intercalar duas escritas.
         const result = queue.then(async () => {
@@ -82,7 +90,8 @@ http
       }
       return send(res, 405, { error: "method not allowed" });
     } catch (e) {
-      return send(res, 400, { error: String(e.message || e) });
+      console.error(e);
+      return send(res, 500, { error: String(e.message || e) });
     }
   })
   .listen(PORT, HOST, () => console.log(`Focus Feeds sync em http://${HOST}:${PORT} → ${FILE}`));

@@ -28,7 +28,7 @@
     const paused = currentSettings && currentSettings.pausedUntil && currentSettings.pausedUntil > Date.now();
     active = conf.enabled ? site.features.filter((f) => conf.features[f.id] && (!paused || f.keepOnPause)) : [];
     clearTimeout(resumeTimer);
-    if (paused) resumeTimer = setTimeout(render, currentSettings.pausedUntil - Date.now() + 50);
+    if (paused) resumeTimer = setTimeout(render, Math.min(currentSettings.pausedUntil - Date.now() + 50, 2 ** 31 - 1));
 
     // Uma regra por seletor: um seletor inválido não derruba os outros.
     const rules = [];
@@ -102,5 +102,7 @@
     applyShadow();
   }, 300);
   window.addEventListener("popstate", () => onNavigate(false));
+  // Pega o pushState na hora; o intervalo acima fica de reserva.
+  if (window.navigation) navigation.addEventListener("currententrychange", () => onNavigate(false));
   new MutationObserver(() => attachStyle(true)).observe(root, { childList: true });
 })();

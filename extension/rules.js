@@ -49,7 +49,7 @@ globalThis.SF_RULES = [
         id: "blockReels",
         label: "Bloquear a página de Reels (volta para o início)",
         default: true,
-        redirect: (l) => (/^\/reels\//.test(l.pathname) ? "/" : null),
+        redirect: (l) => (/^\/reels(\/|$)/.test(l.pathname) ? "/" : null),
       },
       {
         id: "moreFrom",
@@ -351,4 +351,40 @@ globalThis.SF_parseVar = function (v, raw) {
 globalThis.SF_resolveVar = function (localVars, siteId, v) {
   const parsed = SF_parseVar(v, localVars && localVars[siteId] && localVars[siteId][v.id]);
   return parsed == null ? v.default : parsed;
+};
+
+// Sempre maior que o anterior: com o relógio atrasado em relação ao de outro
+// computador, um Date.now() puro faria a mudança perder para a versão antiga.
+globalThis.SF_nextUpdatedAt = function (settings) {
+  return Math.max(Date.now(), ((settings && settings.updatedAt) || 0) + 1);
+};
+
+// Aproveita de um backup só os interruptores conhecidos. Devolve null se o formato não servir.
+globalThis.SF_parseBackup = function (data) {
+  const isObject = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+  if (!isObject(data) || !isObject(data.sites)) return null;
+  const sites = {};
+  for (const site of SF_RULES) {
+    const saved = data.sites[site.id];
+    if (!isObject(saved)) continue;
+    const out = {};
+    if (typeof saved.enabled === "boolean") out.enabled = saved.enabled;
+    if (isObject(saved.features)) {
+      out.features = {};
+      for (const f of site.features) {
+        if (typeof saved.features[f.id] === "boolean") out.features[f.id] = saved.features[f.id];
+      }
+    }
+    sites[site.id] = out;
+  }
+  return { sites };
+};
+
+globalThis.SF_parseServerUrl = function (raw) {
+  try {
+    const url = new URL(raw.trim());
+    return /^https?:$/.test(url.protocol) ? url.href.replace(/\/+$/, "") : null;
+  } catch {
+    return null;
+  }
 };

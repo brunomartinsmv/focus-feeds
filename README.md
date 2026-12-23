@@ -70,6 +70,7 @@ A extensão envia mudanças na hora e verifica atualizações a cada minuto. Em 
 - `extension/background.js`: sincronização periódica com o servidor (`GET` e `PUT` em `/v1/settings`).
 - `extension/ui.html`, `extension/ui.css`, `extension/ui.js`: popup, página de opções, larguras locais e backup em JSON.
 - `server/server.mjs` e `server/start.sh`: servidor HTTP em Node.js puro que persiste o estado em `data.json`.
+- `test/`: testes de regras, sincronização e servidor. Rode com `node --test` (Node.js 22 ou mais novo).
 
 Os sites mudam o HTML com frequência. Quando algum elemento voltar a aparecer, basta inspecionar o seletor e atualizar `extension/rules.js`.
 
