@@ -9,6 +9,25 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 ### Adicionado
 
 - Política de privacidade em `PRIVACY.md` detalhando armazenamento local, permissões e sincronização opcional.
+- Testes com `node --test`, sem dependências, para regras, sincronização e servidor, executados também no GitHub Actions.
+
+### Alterado
+
+- No popup, cada site virou uma seção recolhível com a contagem de itens ligados. Só o site da aba atual abre sozinho; na página de opções, todos abrem.
+- Páginas bloqueadas redirecionam no momento da troca de rota, sem esperar a verificação periódica de 300 ms.
+- O alarme de sincronização só existe quando há servidor configurado.
+- O manifesto declara Chrome 105 como versão mínima, por causa do seletor `:has()`.
+
+### Corrigido
+
+- Servidor: uma requisição com URL malformada, mesmo sem token, derrubava o processo.
+- Servidor: um `data.json` ilegível era tratado como vazio e sobrescrito. Agora a resposta é 500 e o arquivo fica intacto.
+- Sincronização: mudanças feitas durante uma requisição podiam ser sobrescritas, inclusive a troca de endereço do servidor.
+- Sincronização: com o relógio atrasado em relação ao de outro computador, uma mudança local era desfeita.
+- Sincronização: o endereço e o token são salvos antes do pedido de permissão, que pode fechar o popup.
+- Sincronização: requisições sem resposta expiram em 10 segundos, e endereços sem `http://` ou `https://` mostram um aviso.
+- Backup: a importação valida o arquivo e ignora pausas antigas e campos desconhecidos.
+- Instagram: `/reels` sem barra final também é bloqueado.
 
 ## [0.1.0] - 2026-11-30
 
