@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/brunomartinsmv/focus-feeds/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-v0.1.0-0f766e" alt="Release v0.1.0"></a>
+  <a href="https://github.com/brunomartinsmv/focus-feeds/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/release-v0.2.0-0f766e" alt="Release v0.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-44403c" alt="License AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/manifest-v3-292524" alt="Manifest V3">
 </p>

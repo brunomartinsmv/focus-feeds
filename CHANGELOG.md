@@ -6,6 +6,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
 ### Adicionado
 
 - Política de privacidade em `PRIVACY.md` detalhando armazenamento local, permissões e sincronização opcional.
@@ -20,6 +22,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- X: layout centralizado e composer largo adaptados ao novo HTML do site, sem encolher o visualizador de mídia.
 - Servidor: uma requisição com URL malformada, mesmo sem token, derrubava o processo.
 - Servidor: um `data.json` ilegível era tratado como vazio e sobrescrito. Agora a resposta é 500 e o arquivo fica intacto.
 - Sincronização: mudanças feitas durante uma requisição podiam ser sobrescritas, inclusive a troca de endereço do servidor.
@@ -44,5 +47,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Exportação e importação das configurações em JSON.
 - Ícone próprio da extensão nos tamanhos 16, 32, 48 e 128 px e licença GNU AGPL-3.0.
 
-[Unreleased]: https://github.com/brunomartinsmv/focus-feeds/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/brunomartinsmv/focus-feeds/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/brunomartinsmv/focus-feeds/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/brunomartinsmv/focus-feeds/releases/tag/v0.1.0
